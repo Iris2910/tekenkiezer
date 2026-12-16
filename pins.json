@@ -1,0 +1,22 @@
+[
+  {"id": "test-01", "afbeelding": "testplaatjes/test-01.svg", "breedte": 900, "hoogte": 600, "tijd": "kort", "materiaal": "fineliner", "type": "herhalend-patroon", "twijfel": false},
+  {"id": "test-02", "afbeelding": "testplaatjes/test-02.svg", "breedte": 736, "hoogte": 981, "tijd": "kort", "materiaal": "fineliner-kleur", "type": "bloemen-krullen", "twijfel": false},
+  {"id": "test-03", "afbeelding": "testplaatjes/test-03.svg", "breedte": 736, "hoogte": 1104, "tijd": "kort", "materiaal": "acryl", "type": "overig", "twijfel": false},
+  {"id": "test-04", "afbeelding": "testplaatjes/test-04.svg", "breedte": 736, "hoogte": 1104, "tijd": "middel", "materiaal": "fineliner", "type": "geometrisch", "twijfel": false},
+  {"id": "test-05", "afbeelding": "testplaatjes/test-05.svg", "breedte": 736, "hoogte": 736, "tijd": "middel", "materiaal": "fineliner-kleur", "type": "bloemen-krullen", "twijfel": false},
+  {"id": "test-06", "afbeelding": "testplaatjes/test-06.svg", "breedte": 900, "hoogte": 600, "tijd": "middel", "materiaal": "acryl", "type": "overig", "twijfel": false},
+  {"id": "test-07", "afbeelding": "testplaatjes/test-07.svg", "breedte": 736, "hoogte": 981, "tijd": "lang", "materiaal": "fineliner", "type": "geometrisch", "twijfel": false},
+  {"id": "test-08", "afbeelding": "testplaatjes/test-08.svg", "breedte": 736, "hoogte": 981, "tijd": "lang", "materiaal": "fineliner-kleur", "type": "herhalend-patroon", "twijfel": false},
+  {"id": "test-09", "afbeelding": "testplaatjes/test-09.svg", "breedte": 736, "hoogte": 1104, "tijd": "lang", "materiaal": "acryl", "type": "overig", "twijfel": false},
+  {"id": "test-10", "afbeelding": "testplaatjes/test-10.svg", "breedte": 736, "hoogte": 736, "tijd": "kort", "materiaal": "fineliner", "type": "geometrisch", "twijfel": false},
+  {"id": "test-11", "afbeelding": "testplaatjes/test-11.svg", "breedte": 900, "hoogte": 600, "tijd": "kort", "materiaal": "fineliner-kleur", "type": "herhalend-patroon", "twijfel": false},
+  {"id": "test-12", "afbeelding": "testplaatjes/test-12.svg", "breedte": 900, "hoogte": 600, "tijd": "kort", "materiaal": "acryl", "type": "bloemen-krullen", "twijfel": false},
+  {"id": "test-13", "afbeelding": "testplaatjes/test-13.svg", "breedte": 736, "hoogte": 981, "tijd": "middel", "materiaal": "fineliner", "type": "geometrisch", "twijfel": false},
+  {"id": "test-14", "afbeelding": "testplaatjes/test-14.svg", "breedte": 736, "hoogte": 1104, "tijd": "middel", "materiaal": "fineliner-kleur", "type": "herhalend-patroon", "twijfel": false},
+  {"id": "test-15", "afbeelding": "testplaatjes/test-15.svg", "breedte": 736, "hoogte": 736, "tijd": "middel", "materiaal": "acryl", "type": "bloemen-krullen", "twijfel": false},
+  {"id": "test-16", "afbeelding": "testplaatjes/test-16.svg", "breedte": 736, "hoogte": 736, "tijd": "lang", "materiaal": "fineliner", "type": "overig", "twijfel": false},
+  {"id": "test-17", "afbeelding": "testplaatjes/test-17.svg", "breedte": 900, "hoogte": 600, "tijd": "lang", "materiaal": "fineliner-kleur", "type": "herhalend-patroon", "twijfel": false},
+  {"id": "test-18", "afbeelding": "testplaatjes/test-18.svg", "breedte": 736, "hoogte": 981, "tijd": "lang", "materiaal": "acryl", "type": "bloemen-krullen", "twijfel": false},
+  {"id": "test-19", "afbeelding": "testplaatjes/test-19.svg", "breedte": 736, "hoogte": 1104, "tijd": "kort", "materiaal": "fineliner", "type": "overig", "twijfel": false},
+  {"id": "test-20", "afbeelding": "testplaatjes/test-20.svg", "breedte": 736, "hoogte": 1104, "tijd": "middel", "materiaal": "fineliner-kleur", "type": "geometrisch", "twijfel": false}
+]

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Tekening van vanavond</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #fff; color: #1d2433; font: 18px/1.5 system-ui, sans-serif; }
+    body { display: grid; place-items: center; }
+    img { display: block; width: 100vw; height: 100vh; height: 100dvh; object-fit: contain; }
+    p { padding: 24px; text-align: center; }
+  </style>
+</head>
+<body>
+  <script>
+    function toonTekst(tekst) {
+      const p = document.createElement('p');
+      p.textContent = tekst;
+      document.body.replaceChildren(p);
+    }
+    const id = new URLSearchParams(location.search).get('id');
+    fetch('pins.json', { cache: 'no-cache' })
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(pins => {
+        const pin = pins.find(p => p.id === id);
+        if (!pin) return toonTekst('Deze tekening staat niet in de lijst. Stuur hem opnieuw vanaf je telefoon.');
+        const img = new Image();
+        img.alt = 'De gekozen tekening';
+        img.referrerPolicy = 'no-referrer';
+        img.onerror = () => toonTekst('De tekening laadt niet. Controleer je internet en ververs de pagina.');
+        img.src = pin.afbeelding;
+        document.body.append(img);
+      })
+      .catch(() => toonTekst('De tekening laadt niet. Controleer je internet en ververs de pagina.'));
+  </script>
+</body>
+</html>
