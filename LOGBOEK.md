@@ -1,9 +1,9 @@
 # Logboek Tekenkiezer
 
 ## Waar we zijn
-**Fase 1 (oefenversie op de Mac)** is klaar. Iris heeft de app uitgeprobeerd en akkoord bevonden.
+**Fase 2 (online en op de telefoon)** is klaar. De oefenversie staat op https://iris2910.github.io/tekenkiezer/. Iris heeft op haar iPhone het icoon, swipen, AirDrop naar de MacBook en de reservekopie (opslaan en inladen) geprobeerd: alles werkt.
 
-**Volgende stap:** fase 2, online en op de telefoon.
+**Volgende stap:** fase 3, de Pinterest-lijst.
 
 ## Beslissingen
 - **Filters zijn precies.** "Middel" toont alleen middel; "Fineliners + kleurmarkers" toont geen tekeningen met alleen fineliner.
@@ -15,15 +15,13 @@
 - **Laden 5 afbeeldingen achter elkaar niet**, dan vraagt de app om het internet te controleren.
 
 ## Goed om te weten
+- Open de app op de telefoon altijd via het icoon: de browser en het icoon bewaren hun gegevens apart.
+- Online bijwerken: vastleggen in git en `git push`. GitHub Pages toont de nieuwe versie meestal na een paar minuten.
 - De gele testbalk verschijnt alleen op de Mac (`localhost`), niet online.
 - Bij elke update: hoog in `index.html` het nummer achter `?v=` op, op beide regels.
 - `testplaatjes/` is alleen voor het oefenen. In fase 3 vervangt de echte lijst ze; verwijderen na akkoord.
 - `CLAUDE.md` en `.claude/` blijven op de Mac en gaan niet mee naar GitHub.
 - De Mac heeft een eigen sleutel die alleen bij dit GitHub-project kan. Git gebruikt een anoniem GitHub-mailadres.
-
-## Nog niet getest
-- Swipen op een echte iPhone, het deelmenu en AirDrop (fase 2).
-- Reservekopie opslaan en inladen op de iPhone (fase 2).
 
 ## Later
 Nog niets.
