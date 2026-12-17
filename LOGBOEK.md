@@ -1,9 +1,9 @@
 # Logboek Tekenkiezer
 
 ## Waar we zijn
-**Fase 2 (online en op de telefoon)** is klaar. De oefenversie staat op https://iris2910.github.io/tekenkiezer/. Iris heeft op haar iPhone het icoon, swipen, AirDrop naar de MacBook en de reservekopie (opslaan en inladen) geprobeerd: alles werkt.
+**Fase 3 (de Pinterest-lijst)** is klaar en staat online. `pins.json` bevat 1710 tekeningen van het bord "Doodles": 2036 pins, waarvan 326 dezelfde afbeelding hadden. Alle 1710 afbeeldingen werken. De labels (`tijd`, `materiaal`, `type`) zijn nog leeg, dus alleen "Maakt niet uit" levert tekeningen op.
 
-**Volgende stap:** fase 3, de Pinterest-lijst.
+**Volgende stap:** fase 4, labels testen met 50 pins.
 
 ## Beslissingen
 - **Filters zijn precies.** "Middel" toont alleen middel; "Fineliners + kleurmarkers" toont geen tekeningen met alleen fineliner.
@@ -19,7 +19,9 @@
 - Online bijwerken: vastleggen in git en `git push`. GitHub Pages toont de nieuwe versie meestal na een paar minuten.
 - De gele testbalk verschijnt alleen op de Mac (`localhost`), niet online.
 - Bij elke update: hoog in `index.html` het nummer achter `?v=` op, op beide regels.
-- `testplaatjes/` is alleen voor het oefenen. In fase 3 vervangt de echte lijst ze; verwijderen na akkoord.
+- Het Pinterest-bestand staat in `bron/pinterest/`. Het bord herkennen op "Board Id": bij oudere pins ontbreekt de bordnaam.
+- Afbeeldingsadres = `https://i.pinimg.com/736x/` + de eerste drie paren tekens van het veld "Image" als mappen + de hele code + `.jpg`.
+- 63 van de tekeningen komen van een video-pin (stilstaand beeld). 57 zijn smaller dan 400 beeldpunten. Beide nakijken bij het labelen.
 - `CLAUDE.md` en `.claude/` blijven op de Mac en gaan niet mee naar GitHub.
 - De Mac heeft een eigen sleutel die alleen bij dit GitHub-project kan. Git gebruikt een anoniem GitHub-mailadres.
 
