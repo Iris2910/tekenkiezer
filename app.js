@@ -249,6 +249,21 @@ const begin = doe(() => {
   gaVerder();
 });
 
+// Alleen ná een keuze, voor wie nog een tekening wil maken.
+// Wat je oversloeg blijft weg, de kanshebbers die je niet koos mogen terugkomen.
+const nieuweRonde = doe(() => {
+  const oud = data.avond;
+  if (oud.fase !== 'klaar') return;
+  data.avond = {
+    ...nieuweAvond(),
+    overgeslagen: oud.overgeslagen.filter(id => !oud.matches.includes(id)),
+  };
+  rij = [];
+  meld('');
+  bewaar();
+  teken();
+});
+
 const wijzigAntwoorden = doe(() => {
   if (data.avond.matches.length) return;
   data.avond.fase = 'start';
@@ -581,7 +596,9 @@ function schermKlaar() {
     el('div', { class: 'kop' }, el('h1', {}, 'Deze teken je vanavond'), menuKnop()),
     el('div', { class: 'groot' }, plaatje(data.avond.keuze, 'De gekozen tekening')
       || el('p', {}, 'Deze tekening staat niet meer in de lijst.')),
-    el('div', { class: 'onder' }, knop('Stuur naar laptop', stuurNaarLaptop, 'hoofd')),
+    el('div', { class: 'onder' },
+      knop('Stuur naar laptop', stuurNaarLaptop, 'hoofd'),
+      knop('Nog een tekening kiezen', nieuweRonde)),
   ];
 }
 

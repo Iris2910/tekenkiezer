@@ -14,6 +14,8 @@
 - **"Kies jij maar" doet een voorstel** dat Iris bevestigt. Na "Terug" stelt de app een andere voor, maar elke tekening maar één keer per avond. Daarna verdwijnt de knop en kiest Iris zelf (gewijzigd na gebruik op de telefoon).
 - **Laden 5 afbeeldingen achter elkaar niet**, dan vraagt de app om het internet te controleren.
 
+- **Meer rondes op één avond:** na de keuze staat er "Nog een tekening kiezen", omdat Iris soms meer tekeningen maakt. Overgeslagen blijft weg, niet-gekozen matches mogen terugkomen. Elke ronde heeft weer de 2 extra opties. Tijdens een ronde kan ze niet opnieuw beginnen.
+
 ## Goed om te weten
 - Open de app op de telefoon altijd via het icoon: de browser en het icoon bewaren hun gegevens apart.
 - Online bijwerken: vastleggen in git en `git push`. GitHub Pages toont de nieuwe versie meestal na een paar minuten.
