@@ -8,6 +8,7 @@ Nieuw op het startscherm: een vraag naar energie, en bij energie en tijd mag je 
 **Volgende stap:** fase 6, een week gebruiken en daarna alleen oplossen wat in de weg zat.
 
 ## Beslissingen
+- **"Verwijderen" staat los van "Al gemaakt"** (staat online). Het haalt de tekening alleen uit de app op dat apparaat; uit `pins.json` halen kan later met de reservekopie.
 - **Energie en tijd zijn twee vragen.** Een makkelijke tekening kan toch lang duren.
 - **Filters zijn precies.** "Middel" toont alleen middel; "Fineliners + kleurmarkers" toont geen tekeningen met alleen fineliner.
 - **2 extra opties bij te weinig ongeziene tekeningen:** aanvullen met wat die avond is overgeslagen. Is er niets over, dan is de knop er niet.

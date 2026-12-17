@@ -101,7 +101,7 @@ function controleer(ruw) {
   ruw = zetOver(ruw);
   if (!isObject(ruw) || ruw.app !== 'tekenkiezer' || ruw.versie !== VERSIE || !isObject(ruw.uit)) return null;
   for (const u of Object.values(ruw.uit)) {
-    if (!isObject(u) || !['gemaakt', 'gekozen'].includes(u.reden) || !isDatum(u.datum)) return null;
+    if (!isObject(u) || !['gemaakt', 'gekozen', 'verwijderd'].includes(u.reden) || !isDatum(u.datum)) return null;
   }
   const a = ruw.avond;
   const goed = isObject(a) && isDatum(a.datum)
@@ -234,11 +234,11 @@ function stapelIsOp() {
 
 /* ---------- Handelingen ---------- */
 
-let paneel = null;     // null, menu, uit, kopie
+let paneel = null;     // null, menu, uit, weg, kopie
 let vergroot = null;   // tekening die groot bekeken wordt bij het kiezen
 let kopie = null;      // ingelezen reservekopie die op bevestiging wacht
 let bezig = false;
-let ongedaan = null;   // laatste "Al gemaakt"
+let ongedaan = null;   // laatste "Al gemaakt" of "Verwijderen"
 
 // Is het intussen een nieuwe avond? Begin dan opnieuw.
 function avondVoorbij() {
@@ -325,14 +325,14 @@ function swipe(isMatch) {
 const naarLinks = doe(() => swipe(false));
 const naarRechts = doe(() => swipe(true));
 
-const alGemaakt = doe(() => {
+const haalWeg = doe(reden => {
   if (!document.querySelector('.kaart[data-klaar]')) return;
   const id = data.avond.huidig;
   ongedaan = { id, avond: structuredClone(data.avond) };
-  data.uit[id] = { reden: 'gemaakt', datum: vandaag() };
+  data.uit[id] = { reden, datum: vandaag() };
   data.avond.huidig = null;
   gaVerder();
-  meld('Uit de stapel', 'Ongedaan maken', maakOngedaan);
+  meld(reden === 'verwijderd' ? 'Verwijderd' : 'Uit de stapel', 'Ongedaan maken', maakOngedaan);
 });
 
 const maakOngedaan = doe(() => {
@@ -562,10 +562,11 @@ function schermSwipen() {
   const knoppen = [
     knop('Overslaan', naarLinks, '', { disabled: true }),
     knop('Match', naarRechts, 'hoofd', { disabled: true }),
-    knop('Al gemaakt', alGemaakt, 'stil', { disabled: true }),
+    knop('Al gemaakt', () => haalWeg('gemaakt'), 'stil', { disabled: true }),
+    knop('Verwijderen', () => haalWeg('verwijderd'), 'stil', { disabled: true }),
   ];
   toonKaart(a.huidig, vlak, knoppen);
-  return [kop, vlak, el('div', { class: 'onder' }, el('div', { class: 'naast' }, knoppen[0], knoppen[1]), knoppen[2])];
+  return [kop, vlak, el('div', { class: 'onder' }, el('div', { class: 'naast' }, knoppen[0], knoppen[1]), el('div', { class: 'naast' }, knoppen[2], knoppen[3]))];
 }
 
 async function toonKaart(id, vlak, knoppen) {
@@ -666,25 +667,27 @@ function schermMenu() {
     paneelKop('Meer', null),
     el('div', { class: 'onder' },
       knop('Uit de stapel', () => openPaneel('uit')),
+      knop('Verwijderd', () => openPaneel('weg')),
       knop('Reservekopie', () => openPaneel('kopie'))),
   ];
 }
 
-function schermUit() {
-  const lijst = Object.entries(data.uit).sort((x, y) => y[1].datum.localeCompare(x[1].datum));
+// Twee lijstjes: wat je tekende, en wat je weg wilde hebben.
+function schermUit(weg = false) {
+  const lijst = Object.entries(data.uit).filter(([, u]) => (u.reden === 'verwijderd') === weg).sort((x, y) => y[1].datum.localeCompare(x[1].datum));
   const datum = d => new Date(d + 'T12:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
   return [
-    paneelKop('Uit de stapel', 'menu'),
+    paneelKop(weg ? 'Verwijderd' : 'Uit de stapel', 'menu'),
     el('div', { class: 'inhoud' },
       lijst.length
         ? el('ul', { class: 'lijst' }, lijst.map(([id, u]) => {
           const img = plaatje(id, '');
           if (img) img.loading = 'lazy';
           return el('li', {}, img || el('span', { class: 'leeg' }),
-            el('div', {}, u.reden === 'gekozen' ? 'Gekozen' : 'Al gemaakt', el('small', {}, datum(u.datum))),
+            el('div', {}, { gekozen: 'Gekozen', gemaakt: 'Al gemaakt', verwijderd: 'Verwijderd' }[u.reden], el('small', {}, datum(u.datum))),
             knop('Zet terug', () => zetTerug(id), 'stil'));
         }))
-        : el('p', { class: 'zacht' }, 'Hier komen de tekeningen die je hebt gekozen of al had gemaakt.')),
+        : el('p', { class: 'zacht' }, weg ? 'Hier komen de tekeningen die je hebt verwijderd.' : 'Hier komen de tekeningen die je hebt gekozen of al had gemaakt.')),
   ];
 }
 
@@ -716,7 +719,7 @@ function schermKopie() {
 }
 
 function teken() {
-  const scherm = { menu: schermMenu, uit: schermUit, kopie: schermKopie }[paneel]
+  const scherm = { menu: schermMenu, uit: () => schermUit(), weg: () => schermUit(true), kopie: schermKopie }[paneel]
     || { start: schermStart, swipen: schermSwipen, kiezen: schermKiezen, klaar: schermKlaar }[data.avond.fase];
   document.getElementById('app').replaceChildren(...scherm().filter(Boolean));
   tekenTestbalk();
