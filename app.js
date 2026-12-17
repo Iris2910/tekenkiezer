@@ -68,7 +68,8 @@ function nieuweAvond() {
     matches: [],
     aangevuld: false,
     extraGebruikt: false,
-    voorstel: null, // wat "Kies jij maar" heeft gekozen
+    voorstel: null, // wat "Kies jij maar" nu heeft gekozen
+    voorgesteld: [], // alles wat de app vanavond al voorstelde
     keuze: null,
   };
 }
@@ -312,11 +313,21 @@ const kies = doe(id => {
   teken();
 });
 
-// De app doet een voorstel. Dat blijft hetzelfde als je teruggaat, zodat je niet blijft husselen.
+// Wat de app nog niet heeft voorgesteld. Elke tekening komt maar één keer, zodat husselen ophoudt.
+function nogVoorTeStellen() {
+  const a = data.avond;
+  // Gegevens van vóór deze lijst kennen alleen het laatste voorstel.
+  const gehad = new Set([...(a.voorgesteld || []), a.voorstel]);
+  return a.matches.filter(id => !gehad.has(id));
+}
+
 const kiesJijMaar = doe(() => {
   const a = data.avond;
-  if (!a.matches.includes(a.voorstel)) a.voorstel = schud(a.matches)[0];
-  vergroot = a.voorstel;
+  const [id] = schud(nogVoorTeStellen());
+  if (!id) return;
+  a.voorgesteld = [...(a.voorgesteld || []), a.voorstel, id].filter((x, i, l) => x && l.indexOf(x) === i);
+  a.voorstel = id;
+  vergroot = id;
   bewaar();
   teken();
 });
@@ -340,7 +351,6 @@ const geefExtra = doe(async () => {
   if (!erbij.length) return meld('De afbeeldingen laden niet. Heb je internet?');
   a.matches.push(...erbij);
   a.extraGebruikt = true;
-  a.voorstel = null; // met 5 tekeningen mag de app opnieuw kiezen
   meld('');
   bewaar();
   teken();
@@ -559,7 +569,9 @@ function schermKiezen() {
         el('button', { type: 'button', class: 'tegel', onclick: () => { vergroot = id; teken(); } },
           plaatje(id, `Tekening ${i + 1}, bekijk groot`))))),
     el('div', { class: 'onder' },
-      knop('Kies jij maar', kiesJijMaar, 'hoofd'),
+      nogVoorTeStellen().length
+        ? knop('Kies jij maar', kiesJijMaar, 'hoofd')
+        : el('p', { class: 'zacht' }, 'Ik heb ze allemaal voorgesteld. Tik er zelf een aan.'),
       extraKan && knop('Geef me 2 extra opties', geefExtra)),
   ];
 }

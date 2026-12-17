@@ -11,7 +11,7 @@
 - **Antwoorden wijzigen vóór de eerste match:** overgeslagen tekeningen blijven die avond weg.
 - **"Maakt niet uit" staat vooraf aan** bij beide vragen, zodat één tik op "Begin" genoeg is.
 - **Een tekening aantikken bij het kiezen** toont hem eerst groot, met "Deze wordt het" en "Terug".
-- **"Kies jij maar" doet een voorstel** dat Iris bevestigt. Het voorstel blijft hetzelfde als ze teruggaat, zodat husselen niet kan. Alleen na de 2 extra opties kiest de app opnieuw.
+- **"Kies jij maar" doet een voorstel** dat Iris bevestigt. Na "Terug" stelt de app een andere voor, maar elke tekening maar één keer per avond. Daarna verdwijnt de knop en kiest Iris zelf (gewijzigd na gebruik op de telefoon).
 - **Laden 5 afbeeldingen achter elkaar niet**, dan vraagt de app om het internet te controleren.
 
 ## Goed om te weten
