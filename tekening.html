@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
   <title>Tekening van vanavond</title>
   <style>
     html, body { margin: 0; height: 100%; background: #fff; color: #1d2433; font: 18px/1.5 system-ui, sans-serif; }
     body { display: grid; place-items: center; }
-    img { display: block; width: 100vw; height: 100vh; height: 100dvh; object-fit: contain; }
+    img, body > svg { display: block; width: 100vw; height: 100vh; height: 100dvh; object-fit: contain; }
     p { padding: 24px; text-align: center; }
   </style>
 </head>
@@ -26,11 +27,19 @@
         const pin = pins.find(p => p.id === id);
         if (!pin) return toonTekst('Deze tekening staat niet in de lijst. Stuur hem opnieuw vanaf je telefoon.');
         const img = new Image();
+        const toon = () => {
+          if (!pin.uitsnede) return document.body.append(img);
+          // Alleen het stuk met deze ene tekening.
+          const [x, y, b, h] = pin.uitsnede;
+          document.body.insertAdjacentHTML('beforeend',
+            `<svg viewBox="0 0 ${b} ${h}" role="img" aria-label="De gekozen tekening"><svg width="${b}" height="${h}" viewBox="${x} ${y} ${b} ${h}"><image width="${pin.breedte}" height="${pin.hoogte}"/></svg></svg>`);
+          document.querySelector('image').setAttribute('href', pin.afbeelding);
+        };
+        img.onload = toon;
         img.alt = 'De gekozen tekening';
         img.referrerPolicy = 'no-referrer';
         img.onerror = () => toonTekst('De tekening laadt niet. Controleer je internet en ververs de pagina.');
         img.src = pin.afbeelding;
-        document.body.append(img);
       })
       .catch(() => toonTekst('De tekening laadt niet. Controleer je internet en ververs de pagina.'));
   </script>

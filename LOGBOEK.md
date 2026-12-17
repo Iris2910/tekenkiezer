@@ -1,11 +1,14 @@
 # Logboek Tekenkiezer
 
 ## Waar we zijn
-**Fase 3 (de Pinterest-lijst)** is klaar en staat online. `pins.json` bevat 1710 tekeningen van het bord "Doodles": 2036 pins, waarvan 326 dezelfde afbeelding hadden. Alle 1710 afbeeldingen werken. De labels (`tijd`, `materiaal`, `type`) zijn nog leeg, dus alleen "Maakt niet uit" levert tekeningen op.
+**Fase 5 (alle pins labelen)** is klaar en staat online. `pins.json` bevat 1730 tekeningen met energie, tijd en materiaal; de afspraken staan in `LABELREGELS.md`. Een steekproef is nagekeken en de correcties zijn verwerkt (15 afbeeldingen verwijderd, 6 verzamelbladen opgedeeld). De tijd werd eerder te lang dan te kort geschat.
 
-**Volgende stap:** fase 4, labels testen met 50 pins.
+Nieuw op het startscherm: een vraag naar energie, en bij energie en tijd mag je meerdere vakjes aanvinken. Gegevens van de oude versie worden overgezet.
+
+**Volgende stap:** fase 6, een week gebruiken en daarna alleen oplossen wat in de weg zat.
 
 ## Beslissingen
+- **Energie en tijd zijn twee vragen.** Een makkelijke tekening kan toch lang duren.
 - **Filters zijn precies.** "Middel" toont alleen middel; "Fineliners + kleurmarkers" toont geen tekeningen met alleen fineliner.
 - **2 extra opties bij te weinig ongeziene tekeningen:** aanvullen met wat die avond is overgeslagen. Is er niets over, dan is de knop er niet.
 - **Antwoorden wijzigen vóór de eerste match:** overgeslagen tekeningen blijven die avond weg.
@@ -28,4 +31,5 @@
 - De Mac heeft een eigen sleutel die alleen bij dit GitHub-project kan. Git gebruikt een anoniem GitHub-mailadres.
 
 ## Later
-Nog niets.
+- Video-beelden en twijfelgevallen nalopen op onaffe tekeningen.
+- Filteren op liggend formaat (er is een sectie voor). Niet in versie 1.

@@ -9,14 +9,24 @@ const OP_MAC = ['localhost', '127.0.0.1'].includes(location.hostname);
 const AANTAL_MATCHES = 3;
 const AANTAL_EXTRA = 2;
 
+// Bij "meer" mag je meerdere vakjes aanvinken. Niets aangevinkt betekent: maakt niet uit.
 const VRAGEN = {
+  energie: {
+    vraag: 'Hoeveel energie heb je?',
+    meer: true,
+    opties: [
+      ['rustig', 'Rustig', ''],
+      ['medium', 'Medium', ''],
+      ['uitdagend', 'Uitdagend', ''],
+    ],
+  },
   tijd: {
     vraag: 'Hoeveel tijd heb je?',
+    meer: true,
     opties: [
       ['kort', 'Kort', 'tot 45 min'],
-      ['middel', 'Middel', '45 min tot 1,5 uur'],
-      ['lang', 'Lang', 'meer dan 1,5 uur'],
-      ['alles', 'Maakt niet uit', ''],
+      ['middel', 'Middel', '45–90 min'],
+      ['lang', 'Lang', 'ruim 1,5 uur'],
     ],
   },
   materiaal: {
@@ -25,6 +35,7 @@ const VRAGEN = {
       ['fineliner', 'Alleen fineliners', ''],
       ['fineliner-kleur', 'Fineliners + kleurmarkers', ''],
       ['acryl', 'Alleen acrylmarkers', ''],
+      ['wit-op-zwart', 'Wit op zwart papier', ''],
       ['alles', 'Maakt niet uit', ''],
     ],
   },
@@ -35,7 +46,7 @@ const VRAGEN = {
    avond: de voortgang van vanavond
    Verandert deze opbouw? Hoog dan VERSIE op en zet oude gegevens over. */
 
-const VERSIE = 1;
+const VERSIE = 2;
 let pins = [];
 let pinMap = new Map();
 let data;
@@ -62,7 +73,7 @@ function nieuweAvond() {
   return {
     datum: vandaag(),
     fase: 'start', // start, swipen, kiezen, klaar
-    antwoorden: { tijd: 'alles', materiaal: 'alles' },
+    antwoorden: { energie: [], tijd: [], materiaal: 'alles' },
     huidig: null,
     overgeslagen: [],
     matches: [],
@@ -74,11 +85,20 @@ function nieuweAvond() {
   };
 }
 
+// Versie 1 had geen energievraag en maar één antwoord bij tijd.
+function zetOver(ruw) {
+  const oud = ruw?.versie === 1 && ruw.avond?.antwoorden;
+  if (!oud) return ruw;
+  const tijd = oud.tijd === 'alles' ? [] : [oud.tijd];
+  return { ...ruw, versie: 2, avond: { ...ruw.avond, antwoorden: { energie: [], tijd, materiaal: oud.materiaal } } };
+}
+
 // Controleert gegevens uit de opslag of een reservekopie. Geeft null als ze niet kloppen.
 function controleer(ruw) {
   const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);
   const isLijst = x => Array.isArray(x) && x.every(id => typeof id === 'string');
   const isDatum = x => typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x);
+  ruw = zetOver(ruw);
   if (!isObject(ruw) || ruw.app !== 'tekenkiezer' || ruw.versie !== VERSIE || !isObject(ruw.uit)) return null;
   for (const u of Object.values(ruw.uit)) {
     if (!isObject(u) || !['gemaakt', 'gekozen'].includes(u.reden) || !isDatum(u.datum)) return null;
@@ -87,7 +107,10 @@ function controleer(ruw) {
   const goed = isObject(a) && isDatum(a.datum)
     && ['start', 'swipen', 'kiezen', 'klaar'].includes(a.fase)
     && isObject(a.antwoorden)
-    && Object.keys(VRAGEN).every(v => VRAGEN[v].opties.some(o => o[0] === a.antwoorden[v]))
+    && Object.entries(VRAGEN).every(([v, { meer, opties }]) => {
+      const bekend = x => opties.some(o => o[0] === x);
+      return meer ? Array.isArray(a.antwoorden[v]) && a.antwoorden[v].every(bekend) : bekend(a.antwoorden[v]);
+    })
     && isLijst(a.overgeslagen) && isLijst(a.matches)
     && (a.huidig === null || typeof a.huidig === 'string')
     && (a.keuze === null || typeof a.keuze === 'string')
@@ -133,9 +156,11 @@ function schud(lijst) {
 
 // Alles wat bij de antwoorden past en niet voorgoed uit de stapel is.
 function passend() {
-  const { tijd, materiaal } = data.avond.antwoorden;
+  const { energie, tijd, materiaal } = data.avond.antwoorden;
+  const past = (gekozen, label) => !gekozen.length || gekozen.includes(label);
   return pins
-    .filter(p => (tijd === 'alles' || p.tijd === tijd)
+    .filter(p => past(energie, p.energie)
+      && past(tijd, p.tijd)
       && (materiaal === 'alles' || p.materiaal === materiaal)
       && !data.uit[p.id])
     .map(p => p.id);
@@ -237,7 +262,13 @@ const doe = actie => (...args) => {
 };
 
 const beantwoord = doe((vraag, waarde) => {
-  data.avond.antwoorden[vraag] = waarde;
+  const oud = data.avond.antwoorden[vraag];
+  let nieuw = waarde;
+  if (VRAGEN[vraag].meer) {
+    if (waarde === 'alles') nieuw = [];
+    else nieuw = oud.includes(waarde) ? oud.filter(w => w !== waarde) : [...oud, waarde];
+  }
+  data.avond.antwoorden[vraag] = nieuw;
   bewaar();
   teken();
 });
@@ -451,9 +482,26 @@ function el(soort, eigenschappen = {}, ...kinderen) {
 const knop = (tekst, actie, klas = '', extra = {}) =>
   el('button', { type: 'button', class: klas, onclick: () => actie(), ...extra }, tekst);
 
+// Staan er meer tekeningen op één afbeelding, dan toont de app alleen het stuk uit "uitsnede".
+function uitgesneden(pin, alt) {
+  const svg = (soort, eigenschappen) => {
+    const e = document.createElementNS('http://www.w3.org/2000/svg', soort);
+    for (const [naam, waarde] of Object.entries(eigenschappen)) e.setAttribute(naam, waarde);
+    return e;
+  };
+  const [x, y, b, h] = pin.uitsnede;
+  const buiten = svg('svg', { viewBox: `0 0 ${b} ${h}`, class: 'uitsnede', role: 'img', 'aria-label': alt });
+  const venster = svg('svg', { width: b, height: h, viewBox: `${x} ${y} ${b} ${h}` });
+  venster.append(svg('image', { href: pin.afbeelding, width: pin.breedte, height: pin.hoogte }));
+  buiten.append(venster);
+  return buiten;
+}
+
 function plaatje(id, alt = 'Tekening') {
   const pin = pinMap.get(id);
-  return pin ? el('img', { src: pin.afbeelding, alt, draggable: 'false', referrerpolicy: 'no-referrer' }) : null;
+  if (!pin) return null;
+  if (pin.uitsnede) return uitgesneden(pin, alt);
+  return el('img', { src: pin.afbeelding, alt, draggable: 'false', referrerpolicy: 'no-referrer' });
 }
 
 let meldingKlok;
@@ -473,12 +521,19 @@ const menuKnop = () => knop('⋯', () => openPaneel('menu'), 'stil menu', { 'ari
 function schermStart() {
   const a = data.avond;
   const niets = passend().length === 0;
-  const groepen = Object.entries(VRAGEN).map(([vraag, { vraag: titel, opties }]) =>
-    el('fieldset', {}, el('legend', {}, titel), opties.map(([waarde, naam, uitleg]) =>
-      el('button', {
-        type: 'button', class: 'optie', 'aria-pressed': String(a.antwoorden[vraag] === waarde),
-        onclick: () => beantwoord(vraag, waarde),
-      }, naam, uitleg && el('small', {}, uitleg)))));
+  const optie = (vraag, waarde, naam, uitleg, aan) => el('button', {
+    type: 'button', class: 'optie', 'aria-pressed': String(aan),
+    onclick: () => beantwoord(vraag, waarde),
+  }, naam, uitleg && el('small', {}, uitleg));
+  const groepen = Object.entries(VRAGEN).map(([vraag, { vraag: titel, meer, opties }]) => {
+    const antwoord = a.antwoorden[vraag];
+    const knoppen = opties.filter(o => o[0] !== 'alles').map(([waarde, naam, uitleg]) =>
+      optie(vraag, waarde, naam, uitleg, meer ? antwoord.includes(waarde) : antwoord === waarde));
+    return el('fieldset', {},
+      el('legend', {}, titel, meer && el('small', {}, ' meer mag')),
+      el('div', { class: meer ? 'vakjes' : 'vakjes twee' }, knoppen),
+      optie(vraag, 'alles', 'Maakt niet uit', '', meer ? !antwoord.length : antwoord === 'alles'));
+  });
   return [
     el('div', { class: 'kop' }, el('h1', {}, 'Wat past vanavond?'), menuKnop()),
     el('div', { class: 'inhoud' }, groepen),
@@ -524,7 +579,9 @@ async function toonKaart(id, vlak, knoppen) {
     return;
   }
   misluktOpRij = 0;
-  const kaart = el('div', { class: 'kaart', 'data-klaar': true }, img,
+  const pin = pinMap.get(id);
+  const beeld = pin.uitsnede ? uitgesneden(pin, 'Tekening') : img;
+  const kaart = el('div', { class: 'kaart', 'data-klaar': true }, beeld,
     el('span', { class: 'stempel ja' }, 'Match'), el('span', { class: 'stempel nee' }, 'Overslaan'));
   maakSleepbaar(kaart);
   vlak.replaceChildren(kaart);
